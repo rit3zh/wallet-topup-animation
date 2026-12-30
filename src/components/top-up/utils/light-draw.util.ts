@@ -46,9 +46,13 @@ const drawStatus = (
   surface.dispose();
 };
 
-const drawLight = (resources: ILightResources, uniforms: number[]) => {
+const drawLight = (
+  resources: ILightResources,
+  output: GPUTexture,
+  uniforms: number[],
+) => {
   "worklet";
-  const { device, output, pipeline, bindings } = resources;
+  const { device, pipeline, bindings } = resources;
   device.queue.writeBuffer(resources.uniforms, 0, new Float32Array(uniforms));
 
   const encoder = device.createCommandEncoder();
