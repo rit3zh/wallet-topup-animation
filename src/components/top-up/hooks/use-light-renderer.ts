@@ -1,4 +1,5 @@
 import {
+  LIGHT_FRAMES,
   LIGHT_HIDDEN_OFFSET,
   STATUS_DETAIL_OFFSET,
 } from "@/constants/components/top-up.const";
@@ -28,6 +29,7 @@ const useLightRenderer = ({
   const resources = useSharedValue<ILightResources | null>(null);
   const previousY = useSharedValue(0);
   const speed = useSharedValue(0);
+  const turn = useSharedValue(0);
   const icons = useMemo(() => getStatusIconCenters(width), [width]);
 
   const current = useMemo(
@@ -39,7 +41,7 @@ const useLightRenderer = ({
   );
 
   const capture = useCallback(
-    async (detail: string) => {
+    async <T extends string>(detail: T) => {
       if (!current || !source.current) {
         return false;
       }
@@ -105,8 +107,7 @@ const useLightRenderer = ({
       lerp(speed.get(), Math.min(velocity, 12), 1 - Math.exp(-dt * 22)),
     );
     const trail = travel > 0 ? speed.get() * 0.009 : 0;
-    const distortion =
-      (0.02 + speed.get() * 0.0024) * smoothstep(0, 0.3, rise);
+    const distortion = (0.02 + speed.get() * 0.0024) * smoothstep(0, 0.3, rise);
     const flight = smoothstep(0, 0.4, travel);
     const radiusX = lerp(0.69, 0.67, flight);
     const radiusY = lerp(0.58, 0.62, flight);
@@ -157,7 +158,9 @@ const useLightRenderer = ({
 
     const pressed = [press.get() * (1 - recede), 0, 0, 0];
 
-    drawLight(gpuResources, [
+    const output = gpuResources.outputs[turn.get()];
+    turn.set((turn.get() + 1) % LIGHT_FRAMES);
+    drawLight(gpuResources, output, [
       ...view,
       ...wave,
       ...focus,
@@ -171,7 +174,7 @@ const useLightRenderer = ({
     ]);
 
     const last = image.get();
-    image.set(Skia.Image.MakeFromGPUTexture(gpuResources.output));
+    image.set(Skia.Image.MakeFromGPUTexture(output));
     last?.dispose();
   }, false);
 
