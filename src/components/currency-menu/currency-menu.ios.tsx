@@ -9,39 +9,37 @@ import {
   menuOrder,
 } from "@expo/ui/swift-ui/modifiers";
 import * as Haptics from "expo-haptics";
-import { Platform } from "react-native";
+import type { FC } from "react";
 
-import { colors } from "./constants";
-import { currencies } from "./currencies";
-import type { CurrencyMenuProps } from "./currency-menu";
+import { CURRENCY_MENU_IOS_BUTTON_STYLE } from "@/constants/components/currency-menu.const";
+import { CURRENCIES } from "@/constants/currencies.const";
+import { PALETTE } from "@/constants/palette.const";
+import { registerComponent } from "@/utils/register-component.util";
 
-/** The glass button style arrived with iOS 26. */
-const pillStyle =
-  parseInt(String(Platform.Version), 10) >= 26 ? "glass" : "bordered";
+import type { ICurrencyMenu } from "./interface";
 
-/** The currency of the amount, and the menu to change it: SwiftUI throughout. */
-export const CurrencyMenu = ({ value, onChange }: CurrencyMenuProps) => (
+const CurrencyMenuBase: FC<ICurrencyMenu> = ({ value, onChange }) => (
   <Host testID="currency" matchContents alignment="center" colorScheme="dark">
     <Menu
       label={
         <Text
           modifiers={[
             font({ size: 14, weight: "semibold", design: "rounded" }),
-            foregroundStyle(colors.text),
+            foregroundStyle(PALETTE.text),
           ]}
         >
           {value.code}
         </Text>
       }
       modifiers={[
-        buttonStyle(pillStyle),
+        buttonStyle(CURRENCY_MENU_IOS_BUTTON_STYLE),
         buttonBorderShape("capsule"),
         controlSize("small"),
         menuOrder("fixed"),
         accessibilityLabel(`Currency, ${value.name}`),
       ]}
     >
-      {currencies.map((currency) => (
+      {CURRENCIES.map((currency) => (
         <Toggle
           key={currency.code}
           label={currency.name}
@@ -58,3 +56,7 @@ export const CurrencyMenu = ({ value, onChange }: CurrencyMenuProps) => (
     </Menu>
   </Host>
 );
+
+const CurrencyMenu = registerComponent("CurrencyMenu", CurrencyMenuBase);
+
+export { CurrencyMenu };
