@@ -8,6 +8,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import {
+  KEYPAD_ACTIONS,
   KEYPAD_HALO_SIZE,
   KEYPAD_ICON_SIZE,
   KEYPAD_PRESS_IN,
@@ -35,9 +36,13 @@ const KeyButtonBase: FC<IKeyButton> = ({ value, onPress }) => {
       accessibilityRole="button"
       accessibilityLabel={value === "delete" ? "Delete" : value}
       style={styles.key}
-      onPressIn={() => pressed.set(withTiming(1, KEYPAD_PRESS_IN))}
+      accessibilityActions={KEYPAD_ACTIONS}
+      onAccessibilityAction={() => onPress(value)}
+      onPressIn={() => {
+        pressed.set(withTiming(1, KEYPAD_PRESS_IN));
+        onPress(value);
+      }}
       onPressOut={() => pressed.set(withTiming(0, KEYPAD_PRESS_OUT))}
-      onPress={() => onPress(value)}
     >
       <Animated.View style={[styles.halo, haloStyle]} />
       <Animated.View style={glyphStyle}>
