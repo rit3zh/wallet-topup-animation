@@ -2,7 +2,7 @@ import { Easing } from "react-native-reanimated";
 
 const AMOUNT_DIGIT_DROP = 26;
 const AMOUNT_DIGIT_FADE_IN = {
-  duration: 180,
+  duration: 110,
   easing: Easing.out(Easing.quad),
 };
 const AMOUNT_DIGIT_FADE_OUT = {
