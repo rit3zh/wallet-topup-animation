@@ -35,11 +35,12 @@ const TopUpScreenBase: FC<ITopUpScreen> = ({
     onKey,
     play,
     playing,
+    prepare,
     press,
     ready,
     screenRef,
     shouldReleaseButton,
-  } = useTopUp({ initialAmount, onTopUp, onDone });
+  } = useTopUp({ initialAmount, balance, onTopUp, onDone });
   const lightStyle = useAnimatedStyle(() => ({ opacity: lightOpacity.get() }));
 
   return (
@@ -78,6 +79,7 @@ const TopUpScreenBase: FC<ITopUpScreen> = ({
             ready={ready}
             disabled={playing}
             press={press}
+            onPressIn={prepare}
             onPress={play}
             shouldRelease={shouldReleaseButton}
           />
