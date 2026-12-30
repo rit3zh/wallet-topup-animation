@@ -4,7 +4,7 @@ A wallet top up screen where a wave of light rises over the page while the payme
 
 ---
 
-<!-- demo video -->
+https://github.com/user-attachments/assets/eafb85b4-fa55-48d1-befa-621e415bfe1a
 
 ## ⚙️ Installation
 
