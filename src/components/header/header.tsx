@@ -1,19 +1,20 @@
-import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import type { FC } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts } from "./constants";
-import { Glass } from "./glass";
+import { Glass } from "@/components/ui/glass";
+import {
+  HEADER_ICON_SIZE,
+  HEADER_SIZE,
+} from "@/constants/components/header.const";
+import { PALETTE } from "@/constants/palette.const";
+import { FONT_TEXT } from "@/constants/typography.const";
+import { registerComponent } from "@/utils/register-component.util";
 
-const SIZE = 44;
+import type { IHeader } from "./interface";
+import { goBack } from "./utils/go-back.util";
 
-const goBack = () => {
-  if (router.canGoBack()) {
-    router.back();
-  }
-};
-
-export const Header = ({ title }: { title: string }) => (
+const HeaderBase: FC<IHeader> = ({ title }) => (
   <View style={styles.header}>
     <Pressable
       testID="back"
@@ -24,8 +25,8 @@ export const Header = ({ title }: { title: string }) => (
       <Glass style={styles.back} interactive>
         <SymbolView
           name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }}
-          tintColor={colors.text}
-          size={19}
+          tintColor={PALETTE.text}
+          size={HEADER_ICON_SIZE}
           weight="semibold"
         />
       </Glass>
@@ -39,23 +40,27 @@ export const Header = ({ title }: { title: string }) => (
 
 const styles = StyleSheet.create({
   header: {
-    height: SIZE,
+    height: HEADER_SIZE,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   back: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
+    width: HEADER_SIZE,
+    height: HEADER_SIZE,
+    borderRadius: HEADER_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
-    color: colors.text,
-    fontFamily: fonts.text,
+    color: PALETTE.text,
+    fontFamily: FONT_TEXT,
     fontSize: 17,
     fontWeight: "600",
   },
-  side: { width: SIZE },
+  side: { width: HEADER_SIZE },
 });
+
+const Header = registerComponent("Header", HeaderBase);
+
+export { Header };
