@@ -2,6 +2,7 @@ import { WAVE_SHADER } from "@/constants/components/top-up-shaders.const";
 import {
   LIGHT_BLURS,
   LIGHT_FORMAT,
+  LIGHT_FRAMES,
   LIGHT_UNIFORM_FLOATS,
   STATUS_ROW_HEIGHT,
   STATUS_ROWS,
@@ -37,7 +38,7 @@ const createLightResources = (
     0,
     Math.round(STATUS_ROWS * STATUS_ROW_HEIGHT * ratio),
   );
-  const output = createTexture(1);
+  const outputs = Array.from({ length: LIGHT_FRAMES }, () => createTexture(1));
 
   const uniforms = device.createBuffer({
     size: LIGHT_UNIFORM_FLOATS * 4,
@@ -83,7 +84,7 @@ const createLightResources = (
     snapshot,
     blurs,
     status,
-    output,
+    outputs,
     uniforms,
     pipeline,
     bindings,
@@ -93,11 +94,13 @@ const createLightResources = (
 const destroyLightResources = ({
   snapshot,
   status,
-  output,
+  outputs,
   blurs,
   uniforms,
 }: ILightResources) => {
-  [snapshot, status, output, ...blurs].forEach((texture) => texture.destroy());
+  [snapshot, status, ...outputs, ...blurs].forEach((texture) =>
+    texture.destroy(),
+  );
   uniforms.destroy();
 };
 
