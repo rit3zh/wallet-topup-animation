@@ -1,4 +1,5 @@
 import { toOklabVec3 } from "@/components/top-up/utils/oklab.util";
+import { CONTINUE_BUTTON_PRESS_SHRINK } from "./continue-button.const";
 import { STATUS_ROW_HEIGHT, STATUS_ROWS } from "./top-up.const";
 
 const WAVE_SHADER = /*glsl*/ `
@@ -14,6 +15,7 @@ struct Uniforms {
   label: vec4f,
   detail: vec4f,
   bg: vec4f,
+  press: vec4f,
 };
 
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -153,7 +155,10 @@ fn sdButton(p: vec2f) -> f32 {
 
 fn interfaceAt(p: vec2f, light: f32) -> vec3f {
   let center = vec2f(0.5, u.aspect * 0.5);
-  let at = (p - center) / u.ui.x + center;
+  let whole = (p - center) / u.ui.x + center;
+  let near = 1.0 - smoothstep(0.05, 0.09, sdButton(whole));
+  let shrink = 1.0 - ${CONTINUE_BUTTON_PRESS_SHRINK} * u.press.x * near;
+  let at = u.button.xy + (whole - u.button.xy) / shrink;
   let uv = at * vec2f(1.0, 1.0 / u.aspect);
   let l = clamp(u.ui.y, 0.0, 3.0);
   var a: vec3f;
@@ -173,6 +178,7 @@ fn interfaceAt(p: vec2f, light: f32) -> vec3f {
   let isButton = 1.0 - smoothstep(0.05, 0.09, edge);
   let pill = mix(u.bg.rgb, vec3f(0.98), defocus(edge, 0.004 + 0.007 * l));
   c = mix(c, pill, isButton * smoothstep(0.15, 0.9, l));
+  c = mix(c, u.bg.rgb + (c - u.bg.rgb) * 0.9, u.press.x * isButton);
   let kept = 1.0 - u.light.w * smoothstep(-0.30, 0.10, p.y - u.wave.y);
   return (c - u.bg.rgb) * mix(u.ui.z * (1.0 - light), u.ui.w, isButton) * kept;
 }
