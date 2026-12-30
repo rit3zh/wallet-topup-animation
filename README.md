@@ -1,56 +1,59 @@
-# Welcome to your Expo app 👋
+# wallet-topup-animation
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A wallet top up screen where a wave of light rises over the page while the payment goes through, inspired by a wallet top up concept.
 
-## Get started
+---
 
-1. Install dependencies
+<!-- demo video -->
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## ⚙️ Installation
 
 ```bash
-npm run reset-project
+git clone https://github.com/rit3zh/wallet-topup-animation
+cd wallet-topup-animation
+bun install
+bunx expo run:ios
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The app uses [`react-native-webgpu`](https://github.com/wcandillon/react-native-webgpu), so it needs a development build and won't run in Expo Go.
 
-### Other setup steps
+---
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## 🚀 Usage
 
-## Learn more
+```tsx
+import { TopUpScreen } from "@/components/top-up";
 
-To learn more about developing your project with Expo, look at the following resources:
+<TopUpScreen
+  initialAmount="100"
+  balance={balance}
+  onTopUp={(amount, currency) => pay(amount, currency)}
+  onDone={(amount, currency) => updateBalance(amount, currency)}
+/>;
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Prop            | Type                                  | What it does                                             |
+| --------------- | ------------------------------------- | -------------------------------------------------------- |
+| `initialAmount` | `string`                              | The amount shown first                                   |
+| `balance`       | `number`                              | The wallet balance, which counts up when it changes      |
+| `onTopUp`       | `(amount, currency) => Promise<void>` | The light stays until this finishes. Reject it to cancel |
+| `onDone`        | `(amount, currency) => void`          | Called after a successful top up                         |
 
-## Join the community
+The payment, balance and exchange rates in the demo are samples.
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 🧩 Customizing
+
+| What                          | Where                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Timing, blur and status text  | [`top-up.const.ts`](src/constants/components/top-up.const.ts)                                                |
+| Light shader and its colours  | [`top-up-shaders.const.ts`](src/constants/components/top-up-shaders.const.ts)                                |
+| Currencies and sample rates   | [`currencies.const.ts`](src/constants/currencies.const.ts)                                                   |
+| Screen colours                | [`palette.const.ts`](src/constants/palette.const.ts)                                                         |
+
+---
+
+## 🧱 Stack
+
+[Expo SDK 58](https://expo.dev/changelog) · [React Native 0.88](https://reactnative.dev/) · [React Native WebGPU](https://github.com/wcandillon/react-native-webgpu) · [React Native Skia](https://shopify.github.io/react-native-skia/) · [Reanimated](https://docs.swmansion.com/react-native-reanimated/) · [Expo UI](https://docs.expo.dev/versions/latest/sdk/ui/)
