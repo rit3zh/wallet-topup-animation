@@ -1,5 +1,5 @@
 {
-  "name": "fuse-wallet-topup-animation",
+  "name": "wallet-topup-animation",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
