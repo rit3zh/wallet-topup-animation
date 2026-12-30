@@ -1,24 +1,24 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import type { FC } from "react";
 import { Appearance, Platform } from "react-native";
 
-import { colors } from "@/components/top-up/constants";
+import { PALETTE } from "@/constants/palette.const";
 
-// The interface is always dark, and the system's menus have to match it.
 if (Platform.OS !== "web") {
   Appearance.setColorScheme("dark");
 }
 
-export default function RootLayout() {
-  return (
-    <>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
-    </>
-  );
-}
+const RootLayout: FC = () => (
+  <>
+    <StatusBar style="light" />
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: PALETTE.background },
+      }}
+    />
+  </>
+);
+
+export default RootLayout;
