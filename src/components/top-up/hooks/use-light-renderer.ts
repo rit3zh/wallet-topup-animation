@@ -1,4 +1,7 @@
-import { STATUS_DETAIL_OFFSET } from "@/constants/components/top-up.const";
+import {
+  LIGHT_HIDDEN_OFFSET,
+  STATUS_DETAIL_OFFSET,
+} from "@/constants/components/top-up.const";
 import { PALETTE_BACKGROUND_RGB } from "@/constants/palette.const";
 import { lerp, smoothstep } from "@/utils/easing.util";
 import { useCallback, useEffect, useMemo } from "react";
@@ -17,6 +20,7 @@ const useLightRenderer = ({
   height,
   source,
   button,
+  press,
   timeline,
 }: ILightRendererOptions) => {
   const gpu = useGPU();
@@ -41,7 +45,7 @@ const useLightRenderer = ({
       }
       drawStatus(current, width, detail);
       await current.device.queue.drawElementImageToTexture(
-        { source },
+        { source, afterScreenUpdates: false },
         { texture: current.snapshot, premultipliedAlpha: true },
       );
       drawBlurs(current);
@@ -77,6 +81,7 @@ const useLightRenderer = ({
     timeline.clock.set(time);
     const aspect = height / width;
 
+    const rise = timeline.rise.get();
     const travel = timeline.travel.get();
     const energy = timeline.energy.get();
     const recede = timeline.recede.get();
@@ -87,7 +92,7 @@ const useLightRenderer = ({
     const x = 0.53 + Math.sin(time * 0.62) * 0.025 * idle;
     const y =
       lerp(
-        lerp(aspect + 1, aspect + 0.03, timeline.rise.get()) +
+        lerp(aspect + LIGHT_HIDDEN_OFFSET, aspect + 0.03, rise) +
           Math.sin(time * 0.95) * 0.014,
         -0.2,
         travel,
@@ -100,7 +105,8 @@ const useLightRenderer = ({
       lerp(speed.get(), Math.min(velocity, 12), 1 - Math.exp(-dt * 22)),
     );
     const trail = travel > 0 ? speed.get() * 0.009 : 0;
-    const distortion = 0.02 + speed.get() * 0.0024;
+    const distortion =
+      (0.02 + speed.get() * 0.0024) * smoothstep(0, 0.3, rise);
     const flight = smoothstep(0, 0.4, travel);
     const radiusX = lerp(0.69, 0.67, flight);
     const radiusY = lerp(0.58, 0.62, flight);
@@ -149,6 +155,8 @@ const useLightRenderer = ({
       width,
     ];
 
+    const pressed = [press.get() * (1 - recede), 0, 0, 0];
+
     drawLight(gpuResources, [
       ...view,
       ...wave,
@@ -159,6 +167,7 @@ const useLightRenderer = ({
       ...label,
       ...detail,
       ...background,
+      ...pressed,
     ]);
 
     const last = image.get();
