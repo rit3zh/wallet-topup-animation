@@ -46,7 +46,7 @@ interface ILightResources {
   snapshot: GPUTexture;
   blurs: GPUTexture[];
   status: GPUTexture;
-  output: GPUTexture;
+  outputs: GPUTexture[];
   uniforms: GPUBuffer;
   pipeline: GPURenderPipeline;
   bindings: GPUBindGroup;
