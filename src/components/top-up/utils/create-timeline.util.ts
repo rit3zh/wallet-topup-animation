@@ -11,7 +11,6 @@ import {
   TIMELINE_RECEDE_MS,
   TIMELINE_REFOCUS_EASING,
   TIMELINE_REFOCUS_MS,
-  TIMELINE_RISE_DELAY_MS,
   TIMELINE_RISE_SPRING,
   TIMELINE_TRACKS,
   TIMELINE_TRAVEL_EASING,
@@ -50,9 +49,7 @@ const createTimeline = (): ITopUpTimeline => {
         }),
       );
       tracks.rise.set(0);
-      tracks.rise.set(
-        withDelay(TIMELINE_RISE_DELAY_MS, withSpring(1, TIMELINE_RISE_SPRING)),
-      );
+      tracks.rise.set(withSpring(1, TIMELINE_RISE_SPRING));
       tracks.label.set(0);
       tracks.label.set(
         withDelay(
