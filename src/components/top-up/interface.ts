@@ -22,8 +22,6 @@ interface ITopUpScreen {
   onDone: (amount: number, currency: ICurrency) => void;
 }
 
-type TTopUpOptions = Omit<ITopUpScreen, "balance">;
-
 interface IButtonBox {
   x: number;
   y: number;
@@ -36,6 +34,7 @@ interface ILightRendererOptions {
   height: number;
   source: RefObject<ComponentRef<typeof View> | null>;
   button: SharedValue<IButtonBox>;
+  press: SharedValue<number>;
   timeline: ITopUpTimeline;
 }
 
@@ -60,5 +59,4 @@ export {
   type ITopUpScreen,
   type ITopUpTimeline,
   type TTimelineTracks,
-  type TTopUpOptions,
 };
