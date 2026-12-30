@@ -101,20 +101,20 @@ const useTopUp = ({
   const { decimals } = currency;
   const onKey = useCallback(
     (key: TKey) => {
-      Haptics.selectionAsync();
       setAmount((current) => getNextAmount(current, key, decimals));
+      Haptics.selectionAsync();
     },
     [decimals],
   );
 
-  const changeCurrency = (next: ICurrency) => {
+  const changeCurrency = useCallback((next: ICurrency) => {
     setCurrency(next);
     if (next.decimals === 0) {
       setAmount((current) => current.split(".")[0]);
     }
-  };
+  }, []);
 
-  const measureButton = () => {
+  const measureButton = useCallback(() => {
     buttonRef.current?.measureInWindow((x, y, w, h) =>
       button.set({
         x: x + w / 2,
@@ -123,9 +123,9 @@ const useTopUp = ({
         halfHeight: h / 2,
       }),
     );
-  };
+  }, [button]);
 
-  const shouldReleaseButton = () => !runningRef.current;
+  const shouldReleaseButton = useCallback(() => !runningRef.current, []);
 
   const releaseButtonBehindLight = async () => {
     await wait(TIMELINE_RECEDE_MS);
