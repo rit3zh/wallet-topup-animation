@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "fuse-wallet-topup-animation",
+      "name": "wallet-topup-animation",
       "dependencies": {
         "@expo/ui": "~58.2.1",
         "expo": "~58.1.5",
