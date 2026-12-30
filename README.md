@@ -1,6 +1,6 @@
 # wallet-topup-animation
 
-A wallet top up screen where a wave of light rises over the page while the payment goes through, inspired by a wallet top up concept.
+A wallet top up screen where a wave of light rises over the page while the payment goes through, inspired by a wallet top up concept from [Pinterest](https://in.pinterest.com/pin/893612751133819021/)
 
 ---
 
