@@ -1,4 +1,5 @@
 import type { TKey } from "@/components/keypad";
+import { BALANCE_COUNT_MS } from "@/constants/components/balance.const";
 import {
   STATUS_DONE,
   STATUS_FAILED,
@@ -7,30 +8,45 @@ import {
   TIMELINE_MIN_PROCESSING_MS,
   TIMELINE_RECEDE_MS,
   TOP_UP_BUTTON_SETTLE_MS,
+  TOP_UP_LIGHT_FADE_IN,
+  TOP_UP_SNAPSHOT_IDLE_MS,
 } from "@/constants/components/top-up.const";
 import { CURRENCY_WALLET } from "@/constants/currencies.const";
 import type { ICurrency } from "@/constants/interface";
 import { formatMoney } from "@/utils/format-money.util";
 import { wait } from "@/utils/wait.util";
 import * as Haptics from "expo-haptics";
-import { type ComponentRef, useCallback, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   AccessibilityInfo,
   useWindowDimensions,
   type View,
 } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
-import type { IButtonBox, TTopUpOptions } from "../interface";
+import { useSharedValue, withTiming } from "react-native-reanimated";
+import type { IButtonBox, ITopUpScreen } from "../interface";
 import { getNextAmount } from "../utils/next-amount.util";
 import { useLightRenderer } from "./use-light-renderer";
 import { useTopUpTimeline } from "./use-top-up-timeline";
 
-const useTopUp = ({ initialAmount, onTopUp, onDone }: TTopUpOptions) => {
+const useTopUp = ({
+  initialAmount,
+  balance,
+  onTopUp,
+  onDone,
+}: ITopUpScreen) => {
   const { width, height } = useWindowDimensions();
   const [amount, setAmount] = useState<string>(initialAmount);
   const [currency, setCurrency] = useState(CURRENCY_WALLET);
   const [playing, setPlaying] = useState(false);
   const runningRef = useRef(false);
+  const snapshotRef = useRef<Promise<boolean> | null>(null);
+  const balanceSettledAtRef = useRef(0);
 
   const screenRef = useRef<ComponentRef<typeof View>>(null);
   const buttonRef = useRef<ComponentRef<typeof View>>(null);
@@ -49,10 +65,38 @@ const useTopUp = ({ initialAmount, onTopUp, onDone }: TTopUpOptions) => {
     height,
     source: screenRef,
     button,
+    press,
     timeline,
   });
 
   const value = Number(amount);
+  const ready = value > 0;
+  const detail = `+${formatMoney(value, currency)}`;
+
+  const prepare = useCallback(() => {
+    snapshotRef.current ??= capture(detail).catch(() => false);
+    return snapshotRef.current;
+  }, [capture, detail]);
+
+  useEffect(() => {
+    balanceSettledAtRef.current = performance.now() + BALANCE_COUNT_MS;
+  }, [balance]);
+
+  useEffect(() => {
+    if (playing) {
+      return;
+    }
+    snapshotRef.current = null;
+    if (!ready) {
+      return;
+    }
+    const settling = balanceSettledAtRef.current - performance.now();
+    const timer = setTimeout(
+      prepare,
+      Math.max(settling, 0) + TOP_UP_SNAPSHOT_IDLE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [balance, playing, prepare, ready]);
 
   const { decimals } = currency;
   const onKey = useCallback(
@@ -96,16 +140,15 @@ const useTopUp = ({ initialAmount, onTopUp, onDone }: TTopUpOptions) => {
     runningRef.current = true;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    const detail = `+${formatMoney(value, currency)}`;
     let released = Promise.resolve();
     try {
-      const lit = await capture(detail).catch(() => false);
+      const lit = await prepare();
       if (lit) {
-        lightOpacity.set(1);
+        lightOpacity.set(withTiming(1, TOP_UP_LIGHT_FADE_IN));
         released = releaseButtonBehindLight();
-        setPlaying(true);
-        setActive(true);
         timeline.start();
+        setActive(true);
+        setPlaying(true);
         AccessibilityInfo.announceForAccessibility(STATUS_PENDING);
       }
       await Promise.all([
@@ -135,6 +178,7 @@ const useTopUp = ({ initialAmount, onTopUp, onDone }: TTopUpOptions) => {
     } finally {
       lightOpacity.set(0);
       stop();
+      snapshotRef.current = null;
       setPlaying(false);
       press.set(0);
       runningRef.current = false;
@@ -152,8 +196,9 @@ const useTopUp = ({ initialAmount, onTopUp, onDone }: TTopUpOptions) => {
     onKey,
     play,
     playing,
+    prepare,
     press,
-    ready: value > 0,
+    ready,
     screenRef,
     shouldReleaseButton,
   };
