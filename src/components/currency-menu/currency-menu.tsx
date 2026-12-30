@@ -1,27 +1,26 @@
 import { MenuView } from "@expo/ui/community/menu";
 import * as Haptics from "expo-haptics";
+import type { FC } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts } from "./constants";
-import { currencies, type Currency } from "./currencies";
+import { CURRENCIES } from "@/constants/currencies.const";
+import { PALETTE } from "@/constants/palette.const";
+import { FONT_TEXT } from "@/constants/typography.const";
+import { registerComponent } from "@/utils/register-component.util";
 
-export type CurrencyMenuProps = {
-  value: Currency;
-  onChange: (currency: Currency) => void;
-};
+import type { ICurrencyMenu } from "./interface";
 
-/** Where there is no SwiftUI. See `currency-menu.ios.tsx`. */
-export const CurrencyMenu = ({ value, onChange }: CurrencyMenuProps) => (
+const CurrencyMenuBase: FC<ICurrencyMenu> = ({ value, onChange }) => (
   <MenuView
     testID="currency"
     colorScheme="dark"
-    actions={currencies.map(({ code, name }) => ({
+    actions={CURRENCIES.map(({ code, name }) => ({
       id: code,
       title: name,
       state: code === value.code ? "on" : "off",
     }))}
     onPressAction={({ nativeEvent }) => {
-      const next = currencies.find(({ code }) => code === nativeEvent.event);
+      const next = CURRENCIES.find(({ code }) => code === nativeEvent.event);
       if (next && next.code !== value.code) {
         Haptics.selectionAsync();
         onChange(next);
@@ -41,12 +40,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 15,
-    backgroundColor: colors.pill,
+    backgroundColor: PALETTE.pill,
   },
   text: {
-    color: colors.text,
-    fontFamily: fonts.text,
+    color: PALETTE.text,
+    fontFamily: FONT_TEXT,
     fontSize: 14,
     fontWeight: "600",
   },
 });
+
+const CurrencyMenu = registerComponent("CurrencyMenu", CurrencyMenuBase);
+
+export { CurrencyMenu };
