@@ -1,5 +1,6 @@
 import { Easing } from "react-native-reanimated";
 
+const KEYPAD_ACTIONS = [{ name: "activate" }];
 const KEYPAD_HALO_SIZE = 68;
 const KEYPAD_ICON_SIZE = 24;
 const KEYPAD_PRESS_IN = { duration: 110, easing: Easing.out(Easing.cubic) };
@@ -12,6 +13,7 @@ const KEYPAD_ROWS = [
 ] as const;
 
 export {
+  KEYPAD_ACTIONS,
   KEYPAD_HALO_SIZE,
   KEYPAD_ICON_SIZE,
   KEYPAD_PRESS_IN,
