@@ -1,4 +1,4 @@
-import { type FC, useEffect } from "react";
+import { type FC, memo, useEffect } from "react";
 import { StyleSheet } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
   },
 });
 
-const Digit = registerComponent("Digit", DigitBase);
+const Digit = registerComponent("Digit", memo(DigitBase));
 
 export { Digit };
