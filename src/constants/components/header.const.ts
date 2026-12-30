@@ -1,0 +1,4 @@
+const HEADER_ICON_SIZE = 19;
+const HEADER_SIZE = 44;
+
+export { HEADER_ICON_SIZE, HEADER_SIZE };
