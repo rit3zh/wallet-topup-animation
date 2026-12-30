@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "fuse-wallet-topup-animation",
-    "slug": "fuse-wallet-topup-animation",
+    "name": "wallet-topup-animation",
+    "slug": "wallet-topup-animation",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "fusewallettopupanimation",
+    "scheme": "wallettopupanimation",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.rit3zh.fusewallettopupanimation"
+      "bundleIdentifier": "com.rit3zh.wallettopupanimation"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.rit3zh.fusewallettopupanimation"
+      "package": "com.rit3zh.wallettopupanimation"
     },
     "web": {
       "output": "server",
