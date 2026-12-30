@@ -6,7 +6,8 @@ const LIGHT_BLURS = [
   { scale: 8, sigma: 14 },
 ] as const;
 const LIGHT_FORMAT: GPUTextureFormat = "rgba8unorm";
-const LIGHT_UNIFORM_FLOATS = 36;
+const LIGHT_HIDDEN_OFFSET = 0.88;
+const LIGHT_UNIFORM_FLOATS = 40;
 
 const STATUS_DETAIL_OFFSET = 26;
 const STATUS_DONE = "Wallet topped up";
@@ -31,8 +32,12 @@ const TIMELINE_RECEDE_EASING = Easing.bezier(0.3, 0, 0.2, 1);
 const TIMELINE_RECEDE_MS = 720;
 const TIMELINE_REFOCUS_EASING = Easing.bezier(0.25, 0, 0.15, 1);
 const TIMELINE_REFOCUS_MS = 720;
-const TIMELINE_RISE_DELAY_MS = 110;
-const TIMELINE_RISE_SPRING = { stiffness: 42, damping: 13, mass: 1 };
+const TIMELINE_RISE_SPRING = {
+  stiffness: 42,
+  damping: 13,
+  mass: 1,
+  velocity: 2,
+};
 const TIMELINE_TRACKS = [
   "clock",
   "recede",
@@ -50,13 +55,19 @@ const TIMELINE_TRAVEL_MS = 1050;
 
 const TOP_UP_BUTTON_SETTLE_MS = 150;
 const TOP_UP_INITIAL_AMOUNT = "100";
+const TOP_UP_LIGHT_FADE_IN = {
+  duration: 80,
+  easing: Easing.out(Easing.quad),
+};
 const TOP_UP_MAX_WHOLE_DIGITS = 5;
 const TOP_UP_SAMPLE_BALANCE = 478;
 const TOP_UP_SIMULATED_PAYMENT_MS = 2400;
+const TOP_UP_SNAPSHOT_IDLE_MS = 450;
 
 export {
   LIGHT_BLURS,
   LIGHT_FORMAT,
+  LIGHT_HIDDEN_OFFSET,
   LIGHT_UNIFORM_FLOATS,
   STATUS_DETAIL_OFFSET,
   STATUS_DONE,
@@ -80,14 +91,15 @@ export {
   TIMELINE_RECEDE_MS,
   TIMELINE_REFOCUS_EASING,
   TIMELINE_REFOCUS_MS,
-  TIMELINE_RISE_DELAY_MS,
   TIMELINE_RISE_SPRING,
   TIMELINE_TRACKS,
   TIMELINE_TRAVEL_EASING,
   TIMELINE_TRAVEL_MS,
   TOP_UP_BUTTON_SETTLE_MS,
   TOP_UP_INITIAL_AMOUNT,
+  TOP_UP_LIGHT_FADE_IN,
   TOP_UP_MAX_WHOLE_DIGITS,
   TOP_UP_SAMPLE_BALANCE,
   TOP_UP_SIMULATED_PAYMENT_MS,
+  TOP_UP_SNAPSHOT_IDLE_MS,
 };
