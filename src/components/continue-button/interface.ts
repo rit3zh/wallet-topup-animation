@@ -4,6 +4,7 @@ interface IContinueButton {
   ready: boolean;
   disabled: boolean;
   press: SharedValue<number>;
+  onPressIn: () => void;
   onPress: () => void;
   shouldRelease: () => boolean;
 }
