@@ -4,6 +4,7 @@ import {
   CONTINUE_BUTTON_HEIGHT,
   CONTINUE_BUTTON_PRESS_IN,
   CONTINUE_BUTTON_PRESS_OUT,
+  CONTINUE_BUTTON_PRESS_SHRINK,
   CONTINUE_BUTTON_UNLIT,
 } from "@/constants/components/continue-button.const";
 import { GLASS_AVAILABLE } from "@/constants/components/glass.const";
@@ -27,6 +28,7 @@ const ContinueButtonBase: FC<IContinueButton> = ({
   ready,
   disabled,
   press,
+  onPressIn,
   onPress,
   shouldRelease,
 }) => {
@@ -53,7 +55,7 @@ const ContinueButtonBase: FC<IContinueButton> = ({
   const glassProps = useAnimatedProps(() => ({ tintColor: color.get() }));
   const plainStyle = useAnimatedStyle(() => ({ backgroundColor: color.get() }));
   const scaleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - press.get() * 0.03 }],
+    transform: [{ scale: 1 - press.get() * CONTINUE_BUTTON_PRESS_SHRINK }],
   }));
   const textStyle = useAnimatedStyle<Pick<TextStyle, "color">>(() => ({
     color: interpolateColor(
@@ -72,7 +74,10 @@ const ContinueButtonBase: FC<IContinueButton> = ({
       testID="continue"
       accessibilityRole="button"
       disabled={!ready || disabled}
-      onPressIn={() => press.set(withSpring(1, CONTINUE_BUTTON_PRESS_IN))}
+      onPressIn={() => {
+        press.set(withSpring(1, CONTINUE_BUTTON_PRESS_IN));
+        onPressIn();
+      }}
       onPressOut={() => {
         if (shouldRelease()) {
           press.set(withSpring(0, CONTINUE_BUTTON_PRESS_OUT));
